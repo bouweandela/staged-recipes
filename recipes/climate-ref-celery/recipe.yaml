@@ -1,0 +1,61 @@
+schema_version: 1
+
+context:
+  name: climate-ref-celery
+  python_min: 3.11  
+  version: 0.6.1
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/climate_ref_celery-${{ version }}.tar.gz
+  sha256: 0c0dd6999226abd005c57390dd17193506bef4a71e86c42efb1346f8b556ded6
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - ref-celery = climate_ref_celery.cli:app
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - hatchling
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - climate-ref
+    - climate-ref-core
+    - celery >=5.4.0
+    - environs >=11
+    - loguru >=0.7.2
+    - tqdm >=4.67.1
+    - typer >=0.12.0
+
+tests:
+  - python:
+      imports:
+        - climate_ref_celery
+      pip_check: true
+      python_version: ${{ python_min }}.*
+  - requirements:
+      run:
+        - pip
+        - python ${{ python_min }}.*
+    script:
+      - ref-celery --help
+
+about:
+  summary: Celery app for mananging tasks and workers
+  license: Apache-2.0
+  license_file: NOTICE
+  homepage: https://climate-ref.readthedocs.io  
+
+extra:
+  recipe-maintainers:
+    - bouweandela
+    - lewisjared

@@ -1,0 +1,82 @@
+schema_version: 1
+
+context:
+  name: climate-ref-core
+  python_min: 3.11  
+  version: 0.6.1
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/climate_ref_core-${{ version }}.tar.gz
+  sha256: f03c95545b035ce7c624dbef912ae85b81911f7f543d4076d2f96f98a49750ef
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - hatchling
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - attrs >=23.2.0
+    - cattrs >=24.1
+    - environs >=11
+    - loguru >=0.7.0
+    - numpy >=1.25.0
+    - pandas >=2.1.0
+    - pooch >=1.8.0,<2
+    - pydantic >=2.10.6
+    - requests
+    - rich
+    - ruamel.yaml >=0.18
+    - setuptools >=75.8.0
+    - typing_extensions
+
+tests:
+  - python:
+      imports:
+        - climate_ref_core
+      pip_check: true
+      python_version: ${{ python_min }}.*
+  - files:
+      source:
+        - tests
+      recipe:
+        - conftest.py
+    requirements:
+      run:
+        - climate-ref
+        - climate-ref-esmvaltool
+        - pip
+        - python ${{ python_min }}.*
+        - pytest >=7.3.1
+        - pytest-datadir
+        - pytest-mock >= 3.12
+        - pytest-regressions
+    script:
+      content:
+        - mkdir "$REF_TEST_DATA_DIR"
+        - ref datasets fetch-sample-data
+        - ref datasets ingest --source-type cmip6 "$REF_TEST_DATA_DIR/sample-data/CMIP6/"
+        - ref datasets ingest --source-type obs4mips "$REF_TEST_DATA_DIR/sample-data/obs4REF/"
+        - pytest
+      env:
+        REF_TEST_DATA_DIR: "$HOME/test-data"
+
+about:
+  summary: Core library for the CMIP Rapid Evaluation Framework
+  license: Apache-2.0
+  license_file: NOTICE
+  homepage: https://climate-ref.readthedocs.io  
+
+extra:
+  recipe-maintainers:
+    - bouweandela
+    - lewisjared

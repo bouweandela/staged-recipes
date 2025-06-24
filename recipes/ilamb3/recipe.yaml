@@ -1,0 +1,65 @@
+schema_version: 1
+
+context:
+  name: ilamb3
+  python_min: 3.10  
+  version: 2025.5.20
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/ilamb3-${{ version }}.tar.gz
+  sha256: acaedc45c99374ba80b9e490856196578c29ab983ff87e3e9523e0b5d29f1fa6
+  patches:
+    - relax-cartopy-requirement.patch
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - setuptools >=42
+    - setuptools-scm >=7
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - cartopy >=0.24
+    - cf-xarray >=0.10.0
+    - dask-core >=2025.2.0
+    - jinja2 >=3.1.5
+    - loguru >=0.7.3
+    - matplotlib-base >=3.10.0
+    - nc-time-axis >=1.4.1
+    - netcdf4 >=1.7.2
+    - numpy >=2.2.2
+    - pandas >=2.2.3
+    - pint-xarray >=0.4
+    - pooch >=1.8.2
+    - pyyaml >=6.0.2
+    - scipy >=1.15.1
+    - statsmodels >=0.14.4
+    - xarray >=2025.1.1
+
+tests:
+  - python:
+      imports:
+        - ilamb3
+      pip_check: true
+      python_version: ${{ python_min }}.*
+
+about:
+  summary: Earth system model benchmarking
+  license: BSD-3-Clause
+  license_file: LICENSE
+  homepage: https://ilamb3.readthedocs.io
+
+extra:
+  recipe-maintainers:
+    - bouweandela
+    - lewisjared
+    - nocollier

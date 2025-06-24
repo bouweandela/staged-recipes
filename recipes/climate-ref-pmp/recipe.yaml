@@ -1,0 +1,47 @@
+schema_version: 1
+
+context:
+  name: climate-ref-pmp
+  python_min: 3.11  
+  version: 0.6.1
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/climate_ref_pmp-${{ version }}.tar.gz
+  sha256: ce8cdf9094e2402fa0f441e4ad8fe2e2e2f3c193977cd395fa77696e2899c7d6
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - hatchling
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - climate-ref-core
+
+tests:
+  - python:
+      imports:
+        - climate_ref_pmp
+      pip_check: true
+      python_version: ${{ python_min }}.*
+
+about:
+  summary: PMP diagnostic provider for the Rapid Evaluation Framework
+  license: Apache-2.0
+  license_file: NOTICE
+  homepage: https://climate-ref.readthedocs.io  
+
+extra:
+  recipe-maintainers:
+    - bouweandela
+    - lee1043
+    - lewisjared
