@@ -50,10 +50,11 @@ tests:
       - ref-celery --help
 
 about:
-  summary: Celery app for mananging tasks and workers
+  homepage: https://climate-ref.readthedocs.io  
   license: Apache-2.0
   license_file: NOTICE
-  homepage: https://climate-ref.readthedocs.io  
+  repository: https://github.com/Climate-REF/climate-ref
+  summary: Celery app for mananging tasks and workers
 
 extra:
   recipe-maintainers:

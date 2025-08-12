@@ -54,12 +54,54 @@ tests:
         - python ${{ python_min }}.*
     script:
       - ref --help
+  - files:
+      source:
+        - tests
+        - conftest.py
+      recipe:
+        - conftest.py
+    requirements:
+      run:
+        - climate-ref-celery
+        - pip
+        - python ${{ python_min }}.*
+        - pytest >=7.3.1
+        - pytest-mock >= 3.12
+        - pytest-celery >=1.1.3
+    script:
+      content:
+        - mkdir "$REF_TEST_DATA_DIR"
+        - ref datasets fetch-sample-data
+        - ref datasets ingest --source-type cmip6 "$REF_TEST_DATA_DIR/sample-data/CMIP6/"
+        - ref datasets ingest --source-type obs4mips "$REF_TEST_DATA_DIR/sample-data/obs4REF/"
+        # tests/unit/test_solver.py requires the example package which is not published
+        - pip install --no-deps 'climate-ref-example @ git+https://github.com/Climate-REF/climate-ref.git@v${{ version }}#subdirectory=packages/climate-ref-example'
+        # Ignore tests/unit/datasets/test_datasets.py because it fails with the following message:
+        # ____________ ERROR collecting tests/unit/datasets/test_datasets.py _____________
+        # import file mismatch:
+        # imported module 'test_datasets' has this __file__ attribute:
+        #   $PREFIX/etc/conda/test-files/climate-ref/2/tests/unit/cli/test_datasets.py
+        # which is not the same as the test file we want to collect:
+        #   $PREFIX/etc/conda/test-files/climate-ref/2/tests/unit/datasets/test_datasets.py
+        # HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules
+        # Ignore tests/unit/test_config.py because it fails with the following message:
+        # __________________ ERROR collecting tests/unit/test_config.py __________________
+        # import file mismatch:
+        # imported module 'test_config' has this __file__ attribute:
+        #   $PREFIX/etc/conda/test-files/climate-ref/2/tests/unit/cli/test_config.py
+        # which is not the same as the test file we want to collect:
+        #   $PREFIX/etc/conda/test-files/climate-ref/2/tests/unit/test_config.py
+        # HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules
+        - pytest --ignore=tests/unit/test_solver.py --ignore=tests/unit/datasets/test_datasets.py --ignore=tests/unit/test_config.py
+      env:
+        REF_TEST_DATA_DIR: "test-data"
 
 about:
-  summary: Application which runs the CMIP Rapid Evaluation Framework
+  homepage: https://climate-ref.readthedocs.io
   license: Apache-2.0
   license_file: NOTICE
-  homepage: https://climate-ref.readthedocs.io
+  repository: https://github.com/Climate-REF/climate-ref
+  summary: Application which runs the CMIP Rapid Evaluation Framework
 
 extra:
   recipe-maintainers:

@@ -53,10 +53,11 @@ tests:
       python_version: ${{ python_min }}.*
 
 about:
-  summary: Earth system model benchmarking
+  homepage: https://ilamb3.readthedocs.io
   license: BSD-3-Clause
   license_file: LICENSE
-  homepage: https://ilamb3.readthedocs.io
+  repository: https://github.com/rubisco-sfa/ilamb3
+  summary: Earth system model benchmarking
 
 extra:
   recipe-maintainers:
